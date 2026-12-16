@@ -57,7 +57,7 @@ for link in pair["links"]:
 ## Citation
 
 The paper is in preparation, and its reference will be added here. Retexo builds on the
-[Loci Similes](https://arxiv.org/abs/2601.07533) benchmark and its package,
+[Loci Similes](https://www.loci-similes.net/) benchmark ([paper](https://arxiv.org/abs/2601.07533)) and its package,
 [locisimiles](https://julianschelb.github.io/locisimiles/).
 
 ## License

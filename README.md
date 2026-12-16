@@ -22,6 +22,8 @@ annotator corrects.
 - **Review app** to browse the script of every reference, drawn as arrows between the passages:
   [julianschelb.github.io/retexo/demo](https://julianschelb.github.io/retexo/demo/)
 - **Documentation:** [julianschelb.github.io/retexo](https://julianschelb.github.io/retexo/)
+- **The Loci Similes benchmark** in the browser, with both passages of every reference, English translations and every
+  published version of the dataset to download: [www.loci-similes.net](https://www.loci-similes.net/)
 
 ## Quick start
 
