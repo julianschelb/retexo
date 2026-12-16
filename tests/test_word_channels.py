@@ -117,7 +117,8 @@ def test_pointer_trains_and_predicts_with_channels_on_the_tiny_backbone(monkeypa
 
 
 def test_parsed_channels_come_from_the_passage_parse(monkeypatch):
-    from retexo.datasets import synthetic
+    # the parser lives in ``evidence``; the package only routes to it, so it is patched there
+    from retexo.datasets.synthetic import evidence
 
     class StubParser:
         def parse_all(self, token_lists):
@@ -127,7 +128,7 @@ def test_parsed_channels_come_from_the_passage_parse(monkeypatch):
                 " ".join(t): (full if len(t) == 3 else [("NOUN", "root", -1)]) for t in token_lists
             }
 
-    monkeypatch.setattr(synthetic, "_dep_parser", lambda: StubParser())
+    monkeypatch.setattr(evidence, "_dep_parser", lambda: StubParser())
     ch = channels(("lemma", "dep", "head", "upos"))
     ids = ch.passage_ids(["arma", "uirum", "cano"])
     assert ids[0] == ids[1] and ids[0][0] != ids[2][0]  # obj = obj != root
