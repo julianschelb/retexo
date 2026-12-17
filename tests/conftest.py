@@ -29,6 +29,7 @@ import importlib.util  # noqa: E402
 import pytest  # noqa: E402
 
 from retexo.paths import home  # noqa: E402
+from retexo.resources.morphology import FETCH_MODELS, cltk_models_dir  # noqa: E402
 
 
 def _spacy_english() -> bool:
@@ -43,8 +44,9 @@ def _spacy_english() -> bool:
 
 _REQUIREMENTS = {
     "cltk": (
-        importlib.util.find_spec("cltk") is not None,
-        "needs the lexical extra: pip install 'retexo[lexical]'",
+        importlib.util.find_spec("cltk") is not None and cltk_models_dir().is_dir(),
+        "needs the lexical extra and CLTK's Latin models: pip install 'retexo[lexical]', then "
+        + FETCH_MODELS,
     ),
     "spacy-en": (
         _spacy_english(),

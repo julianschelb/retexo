@@ -65,12 +65,7 @@ class Resources:
         if self.enabled is not None and not self.enabled.get(name, True):
             return False
         if name == "morphology":
-            try:
-                import cltk  # noqa: F401
-
-                return True
-            except Exception:
-                return False
+            return Morphology.available()
         if name == "wordnet":
             return True  # a cache miss returns empty rather than failing
         if name == "derivation":
