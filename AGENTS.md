@@ -24,9 +24,10 @@ call sites. Run the tests after each structural change.
 
 ## Tooling (mirror the locisimiles configuration)
 
-- Ruff lint plus `ruff format`; line length **100**; `target-version = "py310"`.
+- Ruff lint plus `ruff format`; line length **100**; `target-version = "py311"`.
 - Lint select: `E, W, F, I, UP, B, SIM`; ignores: `E501, E702, SIM108, B905,
-  UP006, UP007, UP035, UP045`.
+  UP006, UP007, UP035, UP045`, plus `UP042` here (a `StrEnum` would change how
+  `Role` and `Level` print).
 - isort with `known-first-party = ["retexo", "retexo_gui"]`; per-file ignores:
   `tests/*` relaxes `B, SIM`; `src/**/__init__.py` allows `F401` re-exports.
 - Poe tasks `lint` and `format`/`format-check` run over `src/` and `tests/`.
