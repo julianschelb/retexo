@@ -58,7 +58,9 @@ retexo export runs/f0/predictions.jsonl runs/f1/predictions.jsonl runs/f2/predic
 | `INFLECT` | the same lemma in another form |
 | `SUBST` | another lemma in the same slot, optionally with a named relation such as a synonym |
 | `SPLIT`, `MERGE` | two reuse words for one source word, or one for two |
-| `INS`, `FRAME`, `DEL` | an unlinked reuse word, a word of a citing formula, an unclaimed source word |
+| `MARK` | a word of a citing formula such as *ut ait Maro* |
+| `INS`, `NEW` | a reuse word without a source, inside or outside the reused stretch |
+| `DEL`, `OUT` | a source word that no link claims, inside or outside the reused stretch |
 
 See the [documentation](https://julianschelb.github.io/retexo/labels/) for the conventions.
 
