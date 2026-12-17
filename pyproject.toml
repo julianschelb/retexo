@@ -51,6 +51,9 @@ gui = [
 lexical = [
     # The symbolic typer and the lexical evidence look words up in these resources.
     "cltk (>=1.1.0,<2.0.0) ; python_version < '3.13'",
+    # cltk 1.x holds NumPy below 2, and pyarrow 26 (pulled in by datasets through locisimiles)
+    # refuses to import with NumPy 1.
+    "pyarrow (<26.0.0) ; python_version < '3.13'",
     "spacy (>=3.5.0,<4.0.0)",
     "stanza (>=1.7.0)",
     "nltk (>=3.8.0)",
