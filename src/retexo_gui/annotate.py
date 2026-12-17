@@ -30,6 +30,7 @@ from typing import Any, Dict, List, Optional, Sequence
 
 from retexo.baselines import labels  # noqa: E402
 from retexo.paths import home  # noqa: E402
+from retexo_gui.theme import theme_kwargs  # noqa: E402
 
 HERE = home()
 from retexo.baselines.record import Record, RecordCodec, RecordInterface  # noqa: E402
@@ -450,7 +451,7 @@ def build(session: Session):
         index = session.find(pair_id.strip())
         return show(index if index is not None else session.index)
 
-    with gr.Blocks(title="Edit-script annotation", theme=gr.themes.Soft()) as app:
+    with gr.Blocks(title="Edit-script annotation", **theme_kwargs("blocks")) as app:
         gr.Markdown(
             "## Correct the token labels\n"
             "Every reuse word has a source word (its index, or -1) and an operation. Edit the **source #**, "
@@ -552,7 +553,9 @@ def main() -> int:
         f"{', blind' if args.blind else ''}",
         flush=True,
     )
-    build(session).launch(server_name="0.0.0.0", server_port=args.port, share=args.share)
+    build(session).launch(
+        server_name="0.0.0.0", server_port=args.port, share=args.share, **theme_kwargs("launch")
+    )
     return 0
 
 

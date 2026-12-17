@@ -39,6 +39,7 @@ from retexo.core.scriba import Scriba  # noqa: E402
 from retexo.datasets.teacher import RelabellingTeacher  # noqa: E402
 from retexo.operations.unlinked import unlinked  # noqa: E402
 from retexo.resources import Resources  # noqa: E402
+from retexo_gui.theme import theme_kwargs  # noqa: E402
 
 
 def load_examples():
@@ -54,10 +55,12 @@ def load_examples():
     try:
         pairs = json.loads((root / "attic" / "labels_auto" / "pairs.json").read_text())
     except (OSError, ValueError):
+        # source, reuse and the provenance column the examples table shows
         return [
             [
                 "arma virumque cano Troiae qui primus ab oris",
                 "arma virumque cano qui primus ab oris Italiam venit",
+                "",
             ]
         ]
     try:
@@ -702,7 +705,7 @@ def build(engine):
 
     examples = load_examples()
 
-    with gr.Blocks(title="Latin Edit Plans", theme=gr.themes.Soft()) as app:
+    with gr.Blocks(title="Latin Edit Plans", **theme_kwargs("blocks")) as app:
         if engine.pointer:
             gr.Markdown(
                 "# Latin intertextual reuse\n"
@@ -836,7 +839,9 @@ def main():
     print(f"backend: {engine.kind}", flush=True)
     if engine.pointer:
         print(f"pointer: {engine.pointer.name}", flush=True)
-    build(engine).launch(share=args.share, server_port=args.port, server_name=args.host)
+    build(engine).launch(
+        share=args.share, server_port=args.port, server_name=args.host, **theme_kwargs("launch")
+    )
     return 0
 
 
