@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.2.0 (unreleased)
+## v0.2.0 (2026-12-18)
 
 - Python 3.11 or later. Python 3.10 reached its end of life in October 2026; pip keeps installing retexo 0.1.0 there.
   Tested on Python 3.11 to 3.14.
