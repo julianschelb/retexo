@@ -2,7 +2,7 @@
 
 ## Installation
 
-Retexo needs Python 3.10 or later.
+Retexo needs Python 3.11 or later.
 
 ```bash
 pip install retexo
