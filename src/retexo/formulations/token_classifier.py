@@ -25,7 +25,7 @@ from typing import Dict, List, Optional, Sequence
 from retexo.core.script import EditScript
 from retexo.formulations.base import FormulationConfig, ScriptExample, ScriptModel
 from retexo.formulations.encoding import DERIVED_TAGS, NULL_SOURCE, ScriptEncoder
-from retexo.formulations.pair_encoding import PairEncoder
+from retexo.formulations.pair_encoding import PairEncoder, from_pretrained
 from retexo.operations import EditOperation, OperationRegistry
 
 # =============================================================================
@@ -123,7 +123,7 @@ class TokenClassifierModel(ScriptModel):
         # as WordPiece, mapping most Latin words to [UNK] without error; the
         # pair encoder selects the right one for the backbone.
         self._pair_encoder = PairEncoder.build(self.config.base_model)
-        self._encoder = AutoModel.from_pretrained(self.config.base_model)
+        self._encoder = from_pretrained(AutoModel, self.config.base_model)
         hidden = self._encoder.config.hidden_size
         self._op_head = torch.nn.Linear(hidden, len(self.labels))
         self._pointer_head = torch.nn.Linear(hidden, self.config.max_source_positions + 1)

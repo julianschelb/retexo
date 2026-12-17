@@ -45,10 +45,10 @@ class Substrate:
             return
         from transformers import AutoModel
 
-        from retexo.formulations.pair_encoding import PairEncoder
+        from retexo.formulations.pair_encoding import PairEncoder, from_pretrained
 
         kwargs = {"reference_compile": False} if "modernbert" in self.model_name.lower() else {}
-        self._model = AutoModel.from_pretrained(self.model_name, **kwargs).to(self.device)
+        self._model = from_pretrained(AutoModel, self.model_name, **kwargs).to(self.device)
         self._pair_encoder = PairEncoder.build(self.model_name)
 
     @property

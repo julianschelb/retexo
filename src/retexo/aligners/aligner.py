@@ -36,12 +36,14 @@ class ContextualAligner:
         from locisimiles.tokenization.latin_bert import SubwordTextEncoder
         from transformers import AutoModel
 
+        from retexo.formulations.pair_encoding import from_pretrained
+
         vocab = huggingface_hub.hf_hub_download(BASE_MODEL, "vocab.txt")
         self.encoder = SubwordTextEncoder.from_file(vocab)
         self.specials = {
             s: i for i, s in enumerate(self.encoder._subtokens) if s in ("[CLS]", "[SEP]")
         }
-        self.model = AutoModel.from_pretrained(model_path or BASE_MODEL)
+        self.model = from_pretrained(AutoModel, model_path or BASE_MODEL)
         self.model.to(device).eval()
         self.device = device
         self.torch = torch

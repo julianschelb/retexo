@@ -434,10 +434,10 @@ class Stage0Trainer:
         import torch
         from transformers import AutoModelForMaskedLM
 
-        from retexo.formulations.pair_encoding import PairEncoder
+        from retexo.formulations.pair_encoding import PairEncoder, from_pretrained
 
         torch.manual_seed(self.config.seed)
-        self.model = AutoModelForMaskedLM.from_pretrained(self.config.base_model).to(
+        self.model = from_pretrained(AutoModelForMaskedLM, self.config.base_model).to(
             self.config.device
         )
         self.pair_encoder = PairEncoder.build(self.config.base_model)
@@ -711,10 +711,10 @@ class GeometryProbe:
         import torch
         from transformers import AutoModel
 
-        from retexo.formulations.pair_encoding import PairEncoder
+        from retexo.formulations.pair_encoding import PairEncoder, from_pretrained
 
         encoder = PairEncoder.build(model_name)
-        model = AutoModel.from_pretrained(model_name).to(self.device).eval()
+        model = from_pretrained(AutoModel, model_name).to(self.device).eval()
         out = []
         with torch.no_grad():
             for i in range(0, len(records), 16):

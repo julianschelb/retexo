@@ -17,7 +17,7 @@ import random
 from dataclasses import dataclass
 from typing import List, Optional, Sequence
 
-from retexo.formulations.pair_encoding import PairEncoder
+from retexo.formulations.pair_encoding import PairEncoder, from_pretrained
 
 
 @dataclass(frozen=True)
@@ -61,7 +61,7 @@ class OperationTyper:
         random.seed(self.config.seed)
 
         self._pair_encoder = PairEncoder.build(self.config.base_model)
-        self._encoder = AutoModel.from_pretrained(self.config.base_model)
+        self._encoder = from_pretrained(AutoModel, self.config.base_model)
         hidden = self._encoder.config.hidden_size
         self._head = torch.nn.Linear(hidden, len(self.tags))
         for module in (self._encoder, self._head):

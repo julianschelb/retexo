@@ -99,8 +99,10 @@ class Embedder:
         import torch
         from transformers import AutoModel
 
+        from retexo.formulations.pair_encoding import from_pretrained
+
         self.torch = torch
-        self._model = AutoModel.from_pretrained(self.model_name).to(self.device).eval()
+        self._model = from_pretrained(AutoModel, self.model_name).to(self.device).eval()
         if self.is_latin_bert:
             from locisimiles.tokenization.latin_bert import SubwordTextEncoder
 

@@ -289,13 +289,15 @@ class ContextualScorer:
         from locisimiles.tokenization.latin_bert import SubwordTextEncoder
         from transformers import AutoModelForMaskedLM
 
+        from retexo.formulations.pair_encoding import from_pretrained
+
         vocab = huggingface_hub.hf_hub_download(self.model_name, "vocab.txt")
         self._encoder = SubwordTextEncoder.from_file(vocab)
         subtokens = self._encoder._subtokens
         self._specials = {
             s: i for i, s in enumerate(subtokens) if s in ("[CLS]", "[SEP]", "[MASK]")
         }
-        self._model = AutoModelForMaskedLM.from_pretrained(self.model_name)
+        self._model = from_pretrained(AutoModelForMaskedLM, self.model_name)
         self._model.to(self.device)
         self._model.eval()
 

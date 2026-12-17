@@ -12,7 +12,7 @@ from retexo.formulations.change_detector.encoding import _EncodingMixin
 from retexo.formulations.change_detector.losses import _LossMixin
 from retexo.formulations.change_detector.prediction import _PredictionMixin
 from retexo.formulations.change_detector.training import _TrainingMixin
-from retexo.formulations.pair_encoding import PairEncoder
+from retexo.formulations.pair_encoding import PairEncoder, from_pretrained
 
 # =============================================================================
 # Model
@@ -42,7 +42,7 @@ class ChangeDetector(_EncodingMixin, _LossMixin, _TrainingMixin, _PredictionMixi
         encoder_kwargs = {}
         if "modernbert" in self.config.base_model.lower():
             encoder_kwargs["reference_compile"] = False
-        self._encoder = AutoModel.from_pretrained(self.config.base_model, **encoder_kwargs)
+        self._encoder = from_pretrained(AutoModel, self.config.base_model, **encoder_kwargs)
         hidden = self._encoder.config.hidden_size
         self._classes = list(self.config.operations) or None
         self._index = {c: i for i, c in enumerate(self._classes or [])}

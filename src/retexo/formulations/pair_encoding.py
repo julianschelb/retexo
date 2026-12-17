@@ -44,6 +44,27 @@ def is_latin_bert(model_name: str) -> bool:
     )
 
 
+def from_pretrained(auto_class, model_name: str, **kwargs):
+    """``auto_class.from_pretrained(model_name, **kwargs)``, with Latin BERT read as the BERT it is.
+
+    Latin BERT's ``config.json`` on the hub names no ``model_type``. Transformers 4 guessed BERT
+    from the repository name; transformers 5 refuses such a checkpoint. For Latin BERT the config
+    is therefore built as a ``BertConfig`` and handed over, which loads the same model under both.
+
+    Example:
+        ```python
+        from transformers import AutoModel
+
+        model = from_pretrained(AutoModel, "ashleygong03/bamman-burns-latin-bert")
+        ```
+    """
+    if "config" not in kwargs and is_latin_bert(str(model_name)):
+        from transformers import BertConfig
+
+        kwargs["config"] = BertConfig.from_pretrained(model_name)
+    return auto_class.from_pretrained(model_name, **kwargs)
+
+
 #: The reference pre-tokenisation of Latin BERT (``locisimiles.tokenization.latin_bert``, after Bamman's
 #: ``convert_to_toks``): lowercase, alphabetic runs only -- punctuation never reaches the encoder, and u/v, i/j
 #: are left as written.
