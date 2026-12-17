@@ -12,7 +12,10 @@ they came from.
 from __future__ import annotations
 
 import functools
+import os
 import re
+import warnings
+from pathlib import Path
 from typing import List, Optional
 
 from retexo.core.normalize import normalize
@@ -92,6 +95,33 @@ def _decode_tag(label: Optional[str]) -> Optional[str]:
 
 
 # =============================================================================
+# Availability
+# =============================================================================
+
+#: How to fetch CLTK's Latin models once; ``pip install`` brings the code but not the models.
+FETCH_MODELS = (
+    'python -c "from cltk.data.fetch import FetchCorpus; '
+    "FetchCorpus('lat').import_corpus('lat_models_cltk')\""
+)
+
+
+def cltk_models_dir() -> Path:
+    """Where CLTK keeps its Latin models: under ``$CLTK_DATA`` as CLTK reads it, else ``~/cltk_data``."""
+    root = os.environ.get("CLTK_DATA") or "~/cltk_data"
+    return Path(root).expanduser() / "lat" / "model" / "lat_models_cltk"
+
+
+@functools.lru_cache(maxsize=1)
+def _warn_missing_models() -> None:
+    """Say once that the lexical extra is installed but CLTK's models are not."""
+    warnings.warn(
+        f"CLTK is installed but its Latin models are not ({cltk_models_dir()}), so retexo "
+        f"runs without lemmas and inflections. Fetch them once with: {FETCH_MODELS}",
+        stacklevel=3,
+    )
+
+
+# =============================================================================
 # Backend
 # =============================================================================
 
@@ -110,6 +140,22 @@ class Morphology:
     def __init__(self) -> None:
         self._lemmatizer = None
         self._decliner = None
+
+    @staticmethod
+    def available() -> bool:
+        """Whether CLTK imports and its Latin models are on disk, without loading the models.
+
+        The models are a separate download, and without them the lemmatizer raises on its first
+        call; reporting them missing here lets every caller fall back to the surface forms.
+        """
+        try:
+            import cltk  # noqa: F401
+        except Exception:
+            return False
+        if not cltk_models_dir().is_dir():
+            _warn_missing_models()
+            return False
+        return True
 
     # ---------- Backends ----------
 

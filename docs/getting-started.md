@@ -21,6 +21,16 @@ Optional extras:
 pip install "retexo[lexical]"
 ```
 
+The `lexical` extra brings CLTK but not its Latin models, a separate download of about 230 MB. Fetch them once:
+
+```bash
+python -c "from cltk.data.fetch import FetchCorpus; FetchCorpus('lat').import_corpus('lat_models_cltk')"
+```
+
+CLTK keeps them in `~/cltk_data`, or under `$CLTK_DATA` if that is set. Without them retexo warns once and works
+without lemmas and inflections, as it does without the extra. On Python 3.13 and later the extra comes without CLTK,
+because CLTK 1.x does not support those versions.
+
 For development, see [Development](development.md).
 
 ## Where retexo looks for data

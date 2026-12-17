@@ -13,6 +13,8 @@ import sys
 import warnings
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 warnings.filterwarnings("ignore")
 
@@ -145,3 +147,24 @@ if __name__ == "__main__":
             print(f"  FAIL  {name}: {type(exc).__name__}: {exc}")
     print(f"\n{len(tests) - len(failed)}/{len(tests)} passed")
     sys.exit(1 if failed else 0)
+
+
+# =============================================================================
+# Availability of the CLTK models
+# =============================================================================
+
+
+def test_morphology_is_unavailable_without_the_cltk_models(monkeypatch, tmp_path):
+    """The lexical extra without CLTK's models falls back to surface forms instead of raising."""
+    import types
+
+    from retexo.resources import morphology
+
+    monkeypatch.setitem(sys.modules, "cltk", types.ModuleType("cltk"))
+    monkeypatch.setenv("CLTK_DATA", str(tmp_path))
+    morphology._warn_missing_models.cache_clear()
+    with pytest.warns(UserWarning, match="import_corpus"):
+        assert not Resources(offline=True).has("morphology")
+    assert Resources(offline=True).lemma_or_surface("armis") == "armis"
+    (tmp_path / "lat" / "model" / "lat_models_cltk").mkdir(parents=True)
+    assert Resources(offline=True).has("morphology")
