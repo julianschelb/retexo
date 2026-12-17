@@ -30,6 +30,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import html
+import importlib.util
 import json
 from contextlib import suppress
 from pathlib import Path
@@ -827,6 +828,8 @@ def main():
     )
     parser.add_argument("--port", type=int, default=7860)
     args = parser.parse_args()
+    if importlib.util.find_spec("gradio") is None:
+        parser.exit(1, "retexo-gui needs the gui extra: pip install 'retexo[gui]'\n")
     engine = Engine(
         args.model or None,
         args.stepwise or None,
