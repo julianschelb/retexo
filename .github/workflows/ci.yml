@@ -23,12 +23,19 @@ jobs:
           version: "0.17.8"
 
   test:
-    name: Test (Python ${{ matrix.python-version }})
+    name: Test (Python ${{ matrix.python-version }}${{ matrix.extras != 'dev' && format(', {0}', matrix.extras) || '' }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         python-version: ["3.11", "3.12", "3.13", "3.14"]
+        extras: ["dev"]
+        include:
+          # The extras get an install of their own: the lexical one resolves differently below Python 3.13
+          # (CLTK holds NumPy below 2), and the gui one lets the demo's tests run. The tests that need
+          # CLTK's models skip without them.
+          - python-version: "3.12"
+            extras: "dev,gui,lexical"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -38,7 +45,7 @@ jobs:
       - name: Install CPU PyTorch first, so that pip does not pull the CUDA build
         run: pip install torch --index-url https://download.pytorch.org/whl/cpu
       - name: Install retexo
-        run: pip install -e ".[dev]" pyarrow
+        run: pip install -e ".[${{ matrix.extras }}]" pyarrow
       - name: Run tests
         run: pytest --tb=short -q
 
