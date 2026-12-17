@@ -13,7 +13,7 @@ import re
 from typing import Optional, Sequence
 
 from retexo.core.normalize import normalize
-from retexo.formulations.pair_encoding import latin_bert_pieces
+from retexo.formulations.pair_encoding import from_pretrained, latin_bert_pieces
 
 _PUNCT = re.compile(r"^(\W*)(.*?)(\W*)$", re.S)
 
@@ -52,7 +52,7 @@ class ContextualSubstituter:
             self._ids = (specials["[CLS]"], specials["[SEP]"], specials["[MASK]"])
         else:
             self._tok = AutoTokenizer.from_pretrained(self.model_name)
-        self._model = AutoModelForMaskedLM.from_pretrained(self.model_name).eval()
+        self._model = from_pretrained(AutoModelForMaskedLM, self.model_name).eval()
 
     def _top(self, tokens, index):
         """(candidate strings, probabilities) at the masked slot."""
