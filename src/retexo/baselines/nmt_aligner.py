@@ -192,7 +192,11 @@ class Seq2SeqWrapper:
         from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
         self._tokenizer = AutoTokenizer.from_pretrained(self.model_name)
-        self._model = AutoModelForSeq2SeqLM.from_pretrained(self.model_name).to(self.device)
+        # The alignment is read off the cross-attention, which only the eager implementation returns:
+        # transformers 5 loads SDPA by default and then hands back no attention at all.
+        self._model = AutoModelForSeq2SeqLM.from_pretrained(
+            self.model_name, attn_implementation="eager"
+        ).to(self.device)
 
     @property
     def n_layers(self) -> int:
