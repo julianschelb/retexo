@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.3.0 (2026-12-18)
 
 - transformers 5 and pandas 3: retexo allows transformers below 6 and pandas below 4 and needs locisimiles 2.2.0,
   which lifts its own caps. The `lexical` extra keeps pandas below 3 before Python 3.13, where CLTK holds NumPy
