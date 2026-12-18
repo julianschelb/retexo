@@ -89,10 +89,12 @@ class Seq2SeqStepwiseModel(ScriptModel):
         if self._model is not None:
             return
         import torch
-        from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+        from transformers import AutoModelForSeq2SeqLM
+
+        from retexo.formulations.pair_encoding import tokenizer_from_pretrained
 
         torch.manual_seed(self.config.seed)
-        self._tokenizer = AutoTokenizer.from_pretrained(self.config.base_model)
+        self._tokenizer = tokenizer_from_pretrained(self.config.base_model)
         self._model = AutoModelForSeq2SeqLM.from_pretrained(self.config.base_model)
         if self.config.atomic_operation_tokens:
             self._tokenizer.add_tokens(ScriptEncoder.operation_tokens(self.registry.tags()))
@@ -297,11 +299,13 @@ class Seq2SeqStepwiseModel(ScriptModel):
         from pathlib import Path as _Path
 
         import torch  # noqa: F401
-        from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+        from transformers import AutoModelForSeq2SeqLM
+
+        from retexo.formulations.pair_encoding import tokenizer_from_pretrained
 
         path = _Path(path)
         model = cls(Seq2SeqStepwiseConfig(base_model=str(path), device="cpu"))
-        model._tokenizer = AutoTokenizer.from_pretrained(str(path))
+        model._tokenizer = tokenizer_from_pretrained(str(path))
         model._model = AutoModelForSeq2SeqLM.from_pretrained(str(path))
         model._model.to(model.config.device).eval()
         return model

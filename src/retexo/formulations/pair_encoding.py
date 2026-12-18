@@ -65,6 +65,55 @@ def from_pretrained(auto_class, model_name: str, **kwargs):
     return auto_class.from_pretrained(model_name, **kwargs)
 
 
+def _pipeline(backend) -> Tuple[object, object]:
+    """The normalizer and pre-tokenizer of a ``tokenizers.Tokenizer``, as comparable JSON."""
+    import json
+
+    def state(part):
+        return None if part is None else json.loads(part.__getstate__())
+
+    return state(backend.normalizer), state(backend.pre_tokenizer)
+
+
+def tokenizer_from_pretrained(model_name: str):
+    """``AutoTokenizer.from_pretrained(model_name)``, normalising as the checkpoint's ``tokenizer.json`` says.
+
+    Transformers 4 loads a checkpoint's ``tokenizer.json`` as it is. Transformers 5 rebuilds the
+    tokenizer of a known class (``T5Tokenizer`` and others) from the class's own definition and takes
+    only the vocabulary from the file, so a normalizer or pre-tokenizer the checkpoint defines is
+    lost. PhilTa's file lowercases and splits off digits and punctuation; its ``T5Tokenizer`` under
+    transformers 5 does neither, and every capitalised word starts with ``<unk>``. When the loaded
+    tokenizer normalises or pre-tokenises differently from the file, the file is loaded as it is
+    (``PreTrainedTokenizerFast``), which gives the ids of transformers 4. Under transformers 4 the
+    two agree and the ``AutoTokenizer`` result is returned unchanged.
+
+    Example:
+        ```python
+        tokenizer = tokenizer_from_pretrained("bowphs/PhilTa")
+        tokenizer(["Troiae"], is_split_into_words=True).input_ids  # as for ["troiae"]
+        ```
+    """
+    from transformers import AutoTokenizer, PreTrainedTokenizerFast
+    from transformers.utils import cached_file
+
+    tokenizer = AutoTokenizer.from_pretrained(model_name)
+    if not getattr(tokenizer, "is_fast", False):
+        return tokenizer
+    stored = cached_file(
+        model_name,
+        "tokenizer.json",
+        _raise_exceptions_for_missing_entries=False,
+        _raise_exceptions_for_connection_errors=False,
+    )
+    if stored is None:
+        return tokenizer
+    from tokenizers import Tokenizer
+
+    if _pipeline(tokenizer.backend_tokenizer) == _pipeline(Tokenizer.from_file(stored)):
+        return tokenizer
+    return PreTrainedTokenizerFast.from_pretrained(model_name)
+
+
 #: The reference pre-tokenisation of Latin BERT (``locisimiles.tokenization.latin_bert``, after Bamman's
 #: ``convert_to_toks``): lowercase, alphabetic runs only -- punctuation never reaches the encoder, and u/v, i/j
 #: are left as written.

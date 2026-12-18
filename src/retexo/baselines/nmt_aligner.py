@@ -189,9 +189,12 @@ class Seq2SeqWrapper:
     def _ensure(self) -> None:
         if self._model is not None:
             return
-        from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+        from transformers import AutoModelForSeq2SeqLM
 
-        self._tokenizer = AutoTokenizer.from_pretrained(self.model_name)
+        from retexo.formulations.pair_encoding import tokenizer_from_pretrained
+
+        # PhilTa's tokenizer.json lowercases, which transformers 5 would drop (see the helper).
+        self._tokenizer = tokenizer_from_pretrained(self.model_name)
         # The alignment is read off the cross-attention, which only the eager implementation returns:
         # transformers 5 loads SDPA by default and then hands back no attention at all.
         self._model = AutoModelForSeq2SeqLM.from_pretrained(
