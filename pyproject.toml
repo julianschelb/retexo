@@ -1,6 +1,6 @@
 [project]
 name = "retexo"
-version = "0.2.0"
+version = "0.3.0"
 description = "Retexo explains Latin text reuse word by word: it aligns a reusing passage to its source and names the operation behind every link."
 authors = [
     {name = "Julian Schelb", email = "julian.schelb@uni-konstanz.de"},
