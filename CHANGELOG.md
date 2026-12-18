@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- transformers 5 and pandas 3: retexo allows transformers below 6 and pandas below 4 and needs locisimiles 2.2.0,
+  which lifts its own caps. The `lexical` extra keeps pandas below 3 before Python 3.13, where CLTK holds NumPy
+  below 2.
+- Latin BERT loads under transformers 5, which refuses its hub config without a `model_type`.
+- The NMT aligner works under transformers 5 and gives the alignments of transformers 4: it loads PhilTa with eager
+  attention, the only implementation that returns cross-attention, and tokenizes with the normalizer of PhilTa's
+  `tokenizer.json` (lowercasing), which transformers 5 replaces with the plain T5 one. The seq2seq formulations
+  load their tokenizer the same way.
+
 ## v0.2.0 (2026-12-18)
 
 - Python 3.11 or later. Python 3.10 reached its end of life in October 2026; pip keeps installing retexo 0.1.0 there.
